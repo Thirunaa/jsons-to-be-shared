@@ -1,0 +1,77 @@
+{
+  "_schema": "private_benchmark_task_v1",
+  "_description": "Task definition for the private multi-turn benchmark. These tasks are held out from training data entirely. Each task is tagged with capability buckets it tests and has both visible and hidden test suites. Tasks are refreshed monthly to prevent contamination.",
+
+  "task_id": "priv_001",
+
+  "repo": {
+    "name": "internal-service",
+    "language": "typescript",
+    "commit_sha": "def456abc789",
+    "environment_image": "docker.io/client/private-bench:2.1"
+  },
+
+  "task_spec": {
+    "issue_text": "Service returns stale cache after config reload. When the config file is updated and the service reloads, cached values from the old config persist until the next cache eviction cycle.",
+    "constraints": [
+      "Use existing cache abstraction (do not introduce new cache library)",
+      "Do not change public API surface",
+      "Prefer minimal diff",
+      "Must handle concurrent reload requests safely"
+    ],
+    "visible_tests": [
+      "tests/cache_reload.test.ts::stale_value_after_reload",
+      "tests/cache_reload.test.ts::new_config_values_served"
+    ],
+    "hidden_tests": [
+      "hidden/cache_reload_concurrency.test.ts::concurrent_reload_no_stale",
+      "hidden/cache_reload_concurrency.test.ts::reload_under_load"
+    ],
+    "expected_difficulty": "hard",
+    "max_turns_allowed": 5
+  },
+
+  "capability_tags": [
+    "repo_comprehension",
+    "bug_reproduction",
+    "test_localization",
+    "minimal_patch",
+    "hallucination_avoidance",
+    "multi_turn_repair"
+  ],
+
+  "benchmark_qc": {
+    "_description": "QC checks applied during benchmark task creation, before the task enters the benchmark suite.",
+    "task_validity": {
+      "is_real_repo_problem": true,
+      "is_non_trivial": true,
+      "is_unambiguous": true
+    },
+    "oracle_strength": {
+      "visible_tests_fail_before_fix": true,
+      "visible_tests_pass_after_fix": true,
+      "hidden_tests_fail_before_fix": true,
+      "hidden_tests_pass_after_fix": true
+    },
+    "reproducibility": {
+      "repo_snapshot_pinned": true,
+      "docker_image_deterministic": true,
+      "test_execution_deterministic": true
+    },
+    "decontamination": {
+      "not_in_training_data": true,
+      "not_in_public_benchmarks": true,
+      "no_semantic_overlap_above_threshold": true
+    },
+    "approved_by_auditor": true,
+    "auditor_id": "auditor_12",
+    "approved_at": "2026-03-15T16:00:00Z"
+  },
+
+  "metadata": {
+    "created_at": "2026-03-10T09:00:00Z",
+    "refresh_cycle": "monthly",
+    "next_refresh": "2026-04-10T00:00:00Z",
+    "benchmark_version": "private_v1"
+  }
+}

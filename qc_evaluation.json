@@ -1,0 +1,84 @@
+{
+  "_schema": "qc_evaluation_v1",
+  "_description": "Quality control record for a training data sample. Covers the full 3-stage QC pipeline: Stage 1 (automated binary gates), Stage 2 (scored rubrics from 3 raters), Stage 3 (human QC overlay with Krippendorff's alpha and final decision). Linked to task by task_id — does NOT duplicate repo/task definition.",
+
+  "qc_id": "qc_001",
+  "task_id": "task_001",
+
+  "stage_1_binary_gates": {
+    "_description": "Automated pass/fail checks. Any critical failure blocks the sample.",
+    "secrets_scan": "pass",
+    "pii_scan": "pass",
+    "license_spdx": "pass",
+    "license_spdx_id": "MIT",
+    "decontamination": "pass",
+    "decontamination_checked_against": ["swe_bench_pro", "re_bench", "humaneval", "private_benchmark_v1"],
+    "code_executability": "pass",
+    "test_verification": "pass",
+    "exact_dedup": "pass",
+    "near_dedup": "pass",
+    "all_gates_passed": true
+  },
+
+  "stage_2_scored_rubrics": {
+    "_description": "1-5 scale scored by 3 independent raters. These are the subjective dimensions where Krippendorff's alpha is tracked.",
+    "rubric_weights": {
+      "patch_correctness": 0.30,
+      "hallucination_check": 0.20,
+      "test_strength": 0.20,
+      "diff_scope": 0.15,
+      "content_quality": 0.15
+    },
+    "rater_scores": [
+      {
+        "rater_id": "r1",
+        "scores": { "patch_correctness": 5, "hallucination_check": 5, "test_strength": 4, "diff_scope": 4, "content_quality": 4 }
+      },
+      {
+        "rater_id": "r2",
+        "scores": { "patch_correctness": 4, "hallucination_check": 5, "test_strength": 4, "diff_scope": 4, "content_quality": 4 }
+      },
+      {
+        "rater_id": "r3",
+        "scores": { "patch_correctness": 5, "hallucination_check": 5, "test_strength": 4, "diff_scope": 5, "content_quality": 4 }
+      }
+    ],
+    "consensus_scores": {
+      "_description": "Mean of 3 raters per rubric.",
+      "patch_correctness": 4.67,
+      "hallucination_check": 5.0,
+      "test_strength": 4.0,
+      "diff_scope": 4.33,
+      "content_quality": 4.0
+    },
+    "weighted_quality_score": 4.45
+  },
+
+  "stage_3_human_qc_overlay": {
+    "_description": "Inter-rater agreement and final decision. Alpha is computed per-rubric and as a weighted aggregate.",
+    "per_rubric_alpha": {
+      "patch_correctness": 0.78,
+      "hallucination_check": 1.0,
+      "test_strength": 1.0,
+      "diff_scope": 0.72,
+      "content_quality": 1.0
+    },
+    "weighted_alpha": 0.87,
+    "alpha_interpretation": "strong_agreement",
+    "_alpha_bands": {
+      ">=0.80": "strong_agreement → accept or promote to gold",
+      "0.65-0.79": "moderate_agreement → re-annotate or escalate",
+      "<0.65": "low_agreement → reject and recalibrate rubric"
+    },
+    "auditor_escalation": false,
+    "auditor_id": null,
+    "auditor_override": null
+  },
+
+  "final_decision": {
+    "status": "gold",
+    "_status_enum": ["gold", "accept", "re_annotate", "reject"],
+    "reason": "All binary gates passed. Weighted quality score 4.45 >= 4.0. Weighted alpha 0.87 >= 0.80. Strong 3-rater consensus, no auditor correction needed.",
+    "decided_at": "2026-03-27T14:00:00Z"
+  }
+}

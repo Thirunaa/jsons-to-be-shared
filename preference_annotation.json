@@ -1,0 +1,46 @@
+{
+  "_schema": "preference_annotation_v1",
+  "_description": "Human preference label on two candidate model outputs for the same task. Used for preference optimization (DPO) in Training Stage B. Created AFTER generating candidates, separate from the task definition. This is Task 1 training data — NOT related to the LLM-as-a-Judge system (Task 2).",
+
+  "preference_id": "pref_001",
+  "task_id": "task_001",
+
+  "candidates": [
+    {
+      "candidate_id": "A",
+      "model_name": "client_model_v2",
+      "output_patch": "diff --git a/src/parser.py b/src/parser.py\n+    if not tokens:\n+        return ParseResult()",
+      "output_test_diff": "diff --git a/tests/test_parser.py ...",
+      "execution_result": {
+        "tests_pass": true,
+        "f2p": 1,
+        "p2p": 1
+      }
+    },
+    {
+      "candidate_id": "B",
+      "model_name": "client_model_v3",
+      "output_patch": "diff --git a/src/parser.py b/src/parser.py\n+    if len(tokens) == 0:\n+        raise EmptyInputError('No tokens provided')\n+    # Also refactored token handling below\n     first = tokens[0]\n-    ...\n+    ...(15 more changed lines)",
+      "output_test_diff": "",
+      "execution_result": {
+        "tests_pass": true,
+        "f2p": 1,
+        "p2p": 0
+      }
+    }
+  ],
+
+  "human_label": {
+    "preferred_candidate": "A",
+    "rationale": "Candidate A is minimal (2-line fix), uses the existing ParseResult abstraction, and preserves all passing tests. Candidate B over-scopes by refactoring token handling and breaks an existing test (P2P=0).",
+    "annotator_id": "rater_09",
+    "confidence": 0.92,
+    "annotation_time_seconds": 245
+  },
+
+  "metadata": {
+    "created_at": "2026-03-27T10:30:00Z",
+    "task_type": "single_turn_repair",
+    "capability_bucket": "minimal_patch"
+  }
+}

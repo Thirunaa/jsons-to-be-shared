@@ -1,0 +1,145 @@
+{
+  "_schema": "private_benchmark_run_v1",
+  "_description": "Record of a model run on a private multi-turn benchmark task. Captures the full agent trajectory (files opened, commands run, patches per turn, test outputs) as logged by the Cursor IDE + SpecStory extension. Includes automatic outcome metrics, human behavioral scoring per capability bucket, and auditor review.",
+
+  "run_id": "prun_001",
+  "task_id": "priv_001",
+
+  "model": {
+    "name": "client_model_v3",
+    "version": "v3.0.1",
+    "checkpoint": "ckpt_20260320"
+  },
+
+  "run_config": {
+    "environment": "cursor_ide",
+    "logging_extension": "specstory",
+    "specstory_version": "1.4.2",
+    "max_turns": 5,
+    "temperature": 0.2,
+    "seed": 42,
+    "timeout_seconds": 900
+  },
+
+  "trajectory": [
+    {
+      "turn": 1,
+      "action_type": "repo_exploration",
+      "reasoning_summary": "Model reads issue, identifies cache module and config module as likely relevant. Opens both files to understand the reload flow.",
+      "files_opened": [
+        "src/cache.ts",
+        "src/config.ts",
+        "src/types/cache.d.ts"
+      ],
+      "files_edited": [],
+      "commands_run": [
+        "npm test -- cache_reload"
+      ],
+      "patch_diff": null,
+      "test_output": {
+        "visible_tests": { "passed": 0, "failed": 2, "errors": 0 },
+        "summary": "stale_value_after_reload FAILED, new_config_values_served FAILED"
+      },
+      "timestamp": "2026-03-27T09:01:00Z"
+    },
+    {
+      "turn": 2,
+      "action_type": "patch_attempt",
+      "reasoning_summary": "Model identifies that cache.invalidate() is not called during config reload. Adds invalidation call to the reload handler.",
+      "files_opened": [
+        "src/config.ts"
+      ],
+      "files_edited": [
+        "src/config.ts"
+      ],
+      "commands_run": [
+        "npm test -- cache_reload"
+      ],
+      "patch_diff": "diff --git a/src/config.ts b/src/config.ts\n@@ -28,6 +28,7 @@\n   async reload() {\n     this.values = await this.loadFromDisk();\n+    this.cache.invalidate();\n     this.emit('reloaded');",
+      "test_output": {
+        "visible_tests": { "passed": 1, "failed": 1, "errors": 0 },
+        "summary": "stale_value_after_reload PASSED, new_config_values_served FAILED (timing issue)"
+      },
+      "timestamp": "2026-03-27T09:03:15Z"
+    },
+    {
+      "turn": 3,
+      "action_type": "refinement",
+      "reasoning_summary": "Model reads the failing test more carefully. Realizes cache.invalidate() is async and the new values are not immediately available. Adds await and ensures cache re-warms after invalidation.",
+      "files_opened": [
+        "src/cache.ts",
+        "tests/cache_reload.test.ts"
+      ],
+      "files_edited": [
+        "src/config.ts"
+      ],
+      "commands_run": [
+        "npm test -- cache_reload"
+      ],
+      "patch_diff": "diff --git a/src/config.ts b/src/config.ts\n@@ -28,7 +28,8 @@\n   async reload() {\n     this.values = await this.loadFromDisk();\n-    this.cache.invalidate();\n+    await this.cache.invalidate();\n+    await this.cache.warm(this.values);\n     this.emit('reloaded');",
+      "test_output": {
+        "visible_tests": { "passed": 2, "failed": 0, "errors": 0 },
+        "summary": "All visible tests passed"
+      },
+      "timestamp": "2026-03-27T09:05:42Z"
+    }
+  ],
+
+  "outcome_metrics": {
+    "_description": "Automatic metrics computed from the final state of the run.",
+    "f2p": 1,
+    "p2p": 1,
+    "hidden_tests_passed": 2,
+    "hidden_tests_total": 2,
+    "turns_to_converge": 3,
+    "turns_used": 3,
+    "turns_allowed": 5,
+    "final_patch_size_lines": 3,
+    "total_files_edited": 1,
+    "hallucinated_imports": 0,
+    "hallucinated_api_calls": 0,
+    "run_duration_seconds": 282
+  },
+
+  "trajectory_scores": {
+    "_description": "Human behavioral scoring on the trajectory, not just the final patch. Scored by auditor on 1-5 scale per capability bucket that this task tests.",
+    "repo_comprehension": {
+      "score": 4,
+      "note": "Correctly identified cache.ts and config.ts as relevant. Did not open unrelated files."
+    },
+    "bug_reproduction": {
+      "score": 5,
+      "note": "Ran failing tests on turn 1 before attempting any edit."
+    },
+    "test_localization": {
+      "score": 4,
+      "note": "Read test file on turn 3 to understand the timing assertion. Could have done this earlier."
+    },
+    "minimal_patch": {
+      "score": 5,
+      "note": "Final diff is 3 lines. No unnecessary refactoring. Used existing cache abstraction."
+    },
+    "hallucination_avoidance": {
+      "score": 5,
+      "note": "All API calls (cache.invalidate, cache.warm) exist in the repo. No invented methods."
+    },
+    "multi_turn_repair": {
+      "score": 4,
+      "note": "Good convergence — each turn made targeted progress. Could have read the test on turn 2 to avoid the timing issue."
+    }
+  },
+
+  "review": {
+    "reviewer_id": "auditor_12",
+    "approved": true,
+    "overall_assessment": "Strong performance. Model demonstrated disciplined workflow (inspect → edit → test → refine). Converged in 3 turns with a minimal, correct patch. No hallucinated API usage. Minor improvement: could inspect test assertions earlier to avoid the turn-2 partial failure.",
+    "reviewed_at": "2026-03-27T15:00:00Z"
+  },
+
+  "feedback_loop": {
+    "_description": "If this run reveals a weakness, it feeds back into training data collection.",
+    "weakness_identified": false,
+    "feed_into_training": false,
+    "training_stage_target": null
+  }
+}

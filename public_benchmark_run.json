@@ -1,0 +1,60 @@
+{
+  "_schema": "public_benchmark_run_v1",
+  "_description": "Record of a model evaluation on a public benchmark (SWE-Bench Pro or RE-Bench). This schema captures the run configuration, validation checks, metrics, and tooling references. It is about the evaluation run and its score — not about benchmark creation.",
+
+  "eval_id": "pubeval_001",
+  "benchmark": {
+    "name": "swe_bench_pro",
+    "version": "v1.2",
+    "task_id": "sbp_0421",
+    "task_repo": "scikit-learn/scikit-learn",
+    "task_issue": "https://github.com/scikit-learn/scikit-learn/issues/12345"
+  },
+
+  "model": {
+    "name": "client_model_v3",
+    "version": "v3.0.1",
+    "checkpoint": "ckpt_20260320"
+  },
+
+  "run_config": {
+    "environment_image": "docker.io/client/swebench:1.0",
+    "harness": "inspect_evals",
+    "harness_url": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/swe_bench",
+    "temperature": 0.2,
+    "max_turns": 1,
+    "seed": 42,
+    "timeout_seconds": 600
+  },
+
+  "validation_checks": {
+    "_description": "Pre-run checks to ensure evaluation integrity.",
+    "dataset_version_locked": true,
+    "environment_reproducible": true,
+    "oracle_verified": true,
+    "decontamination_checked": true,
+    "baseline_model_does_not_trivially_pass": true
+  },
+
+  "metrics": {
+    "f2p": 1,
+    "p2p": 1,
+    "pass_at_1": 1,
+    "patch_size_lines": 4,
+    "hallucinated_imports": 0
+  },
+
+  "artifacts": {
+    "submitted_patch": "diff --git a/sklearn/utils/validation.py ...",
+    "test_output_summary": "12 passed, 0 failed, 0 errors",
+    "eval_file_path": "runs/pubeval_001/eval_output.eval",
+    "eval_analysis_tool": "transluce_docent",
+    "eval_analysis_url": "https://docs.transluce.org/quickstart"
+  },
+
+  "metadata": {
+    "run_started_at": "2026-03-27T09:00:00Z",
+    "run_completed_at": "2026-03-27T09:04:32Z",
+    "run_duration_seconds": 272
+  }
+}

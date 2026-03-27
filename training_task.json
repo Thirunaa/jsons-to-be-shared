@@ -1,0 +1,84 @@
+{
+  "_schema": "training_task_v1",
+  "_description": "Task definition for training data collection. Contains repo context, problem statement, and gold target. Does NOT contain preference labels or benchmark-run details — those are separate schemas linked by task_id.",
+
+  "task_id": "task_001",
+
+  "repo": {
+    "name": "example-repo",
+    "url": "https://github.com/org/example-repo",
+    "language": "python",
+    "commit_sha": "abc123def456",
+    "environment_image": "docker.io/client/env:python-3.11"
+  },
+
+  "capability_bucket": "minimal_patch",
+  "_capability_bucket_enum": [
+    "repo_comprehension",
+    "bug_reproduction",
+    "test_localization",
+    "minimal_patch",
+    "regression_test_writing",
+    "safe_tool_use",
+    "hallucination_avoidance",
+    "refactoring_judgment",
+    "pr_review_reasoning",
+    "multi_turn_repair"
+  ],
+
+  "data_mixture": "execution_anchored_repair",
+  "_data_mixture_enum": [
+    "execution_anchored_repair",
+    "repo_grounding",
+    "test_centric",
+    "preference_critique",
+    "multi_turn_trace"
+  ],
+
+  "task_type": "single_turn_repair",
+  "_task_type_enum": [
+    "single_turn_repair",
+    "multi_turn_repair",
+    "test_writing",
+    "pr_review",
+    "refactoring",
+    "repo_navigation"
+  ],
+
+  "input": {
+    "issue_text": "Fix bug where parser fails on empty input.",
+    "stack_trace": "ValueError at parser.py:42: list index out of range",
+    "failing_tests": [
+      "tests/test_parser.py::test_empty_input"
+    ],
+    "relevant_files": [
+      "src/parser.py",
+      "tests/test_parser.py"
+    ],
+    "repo_context": [
+      "Parser is used by ingest pipeline",
+      "Empty input should return default ParseResult object"
+    ]
+  },
+
+  "target": {
+    "patch_diff": "diff --git a/src/parser.py b/src/parser.py\n--- a/src/parser.py\n+++ b/src/parser.py\n@@ -40,6 +40,8 @@\n def parse(self, tokens):\n+    if not tokens:\n+        return ParseResult()\n     first = tokens[0]",
+    "test_diff": "diff --git a/tests/test_parser.py b/tests/test_parser.py\n+def test_empty_input_returns_default():\n+    assert Parser().parse([]) == ParseResult()",
+    "expected_behavior": "Empty input should return an empty ParseResult instead of raising ValueError.",
+    "root_cause_summary": "The parser assumes at least one token exists and dereferences index 0 without a guard check."
+  },
+
+  "metadata": {
+    "source_type": "public_repo",
+    "difficulty": "medium",
+    "language_family": "python",
+    "license_spdx": "MIT",
+    "decontaminated": true,
+    "decontaminated_against": ["swe_bench_pro", "re_bench", "humaneval", "private_benchmark_v1"],
+    "secrets_clean": true,
+    "pii_clean": true,
+    "created_by": "annotator_17",
+    "review_status": "approved",
+    "created_at": "2026-03-27T10:00:00Z"
+  }
+}
